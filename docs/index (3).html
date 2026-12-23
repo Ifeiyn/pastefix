@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pastefix: clean up text copied from PDFs</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1030;--card:#1b1d4a;--line:#353878;--ink:#f3f2ff;--soft:#b9b9e3;--a:#7cf0d0;--b:#b69cff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(60rem 35rem at 80% -5%,#4a2f9e99,transparent),radial-gradient(50rem 30rem at 0 30%,#12697a66,transparent),var(--bg);color:var(--ink);font:16px/1.65 Sora,system-ui,sans-serif}
+.wrap{max-width:66rem;margin:auto;padding:0 1.25rem}
+nav{display:flex;justify-content:space-between;padding:1.25rem 0;font-weight:600}
+a{color:var(--a);text-decoration:none}
+nav a{margin-left:1.25rem;color:var(--soft)}
+header{text-align:center;padding:4rem 0 3rem}
+h1{font-size:clamp(2.4rem,7vw,4.6rem);font-weight:800;line-height:1.1;margin:0 0 1rem;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--soft);max-width:34em;margin:0 auto 2rem}
+.btn{display:inline-block;margin:.35rem;padding:.8rem 1.4rem;border-radius:99px;border:1px solid var(--a);font:600 .95rem Sora,system-ui,sans-serif;background:transparent;color:var(--a);cursor:pointer;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.main{background:var(--a);color:var(--bg)}
+h2{margin:4rem 0 1.25rem;font-size:1.7rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1.25rem}
+.card{background:#1b1d4acc;border:1px solid var(--line);border-radius:18px;padding:1.4rem}
+.card h3{margin:0 0 .5rem;font-size:1.05rem}
+.card p{margin:0;color:var(--soft)}
+textarea{width:100%;height:13rem;margin-top:.5rem;padding:1rem;border-radius:12px;border:1px solid var(--line);background:#0b0c26;color:var(--ink);font:14px/1.6 ui-monospace,monospace;resize:vertical}
+pre{background:#0b0c26;border:1px solid var(--line);border-radius:18px;padding:1.4rem;overflow-x:auto}
+footer{margin-top:4rem;padding:2rem 0;border-top:1px solid var(--line);text-align:center;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><span>pastefix</span><span><a href="#demo">Demo</a><a href="#install">Install</a><a href="https://github.com/Ifeiyn/pastefix">GitHub</a></span></nav>
+<header>
+<h1>Messy PDF text, made clean.</h1>
+<p>A free, open-source command-line tool that joins broken lines and repairs split words.</p>
+<a class="btn main" href="#demo">Try it now</a>
+<a class="btn" href="#install">Download</a>
+</header>
+<h2 id="demo">Try it in your browser</h2>
+<p>This demo follows the same cleaning rules as the tool. Your text stays on your device.</p>
+<div class="grid">
+<label class="card">Paste messy text
+<textarea id="in">Reading is a good ha-
+bit. It helps you
+learn    new words
+every day.</textarea></label>
+<label class="card">Clean result
+<textarea id="out" readonly></textarea></label>
+</div>
+<p><label><input type="checkbox" id="ascii"> Use plain quotes and dashes</label> <button class="btn" id="copy">Copy result</button></p>
+<h2>What it does</h2>
+<div class="grid">
+<div class="card"><h3>Joins broken lines</h3><p>Wrapped lines become full paragraphs. Lists stay as lists.</p></div>
+<div class="card"><h3>Repairs split words</h3><p>“ha-” and “bit” become “habit”. Check real hyphenated words.</p></div>
+<div class="card"><h3>Lets you decide</h3><p>In the command line, approve or reject each change with -i.</p></div>
+</div>
+<h2 id="install">Install on Linux</h2>
+<p><a class="btn main" href="https://github.com/Ifeiyn/pastefix/releases/latest/download/pastefix-x86_64-unknown-linux-musl.tar.gz">Download x86_64</a>
+<a class="btn" href="https://github.com/Ifeiyn/pastefix/releases/latest/download/pastefix-aarch64-unknown-linux-musl.tar.gz">Download ARM (aarch64)</a></p>
+<pre>tar -xzf pastefix-*.tar.gz
+./pastefix -i notes.txt     # approve each change
+./pastefix -w -a notes.txt  # save, and keep a backup</pre>
+<h2>Pricing</h2>
+<div class="grid">
+<div class="card"><h3>Command-line tool: free</h3><p>Open source under the MIT licence.</p></div>
+<div class="card"><h3>Team edition: $5 per user per month</h3><p>Planned, not available yet. Shared rules and batch folders.</p></div>
+</div>
+<footer>Made with Rust. <a href="https://github.com/Ifeiyn/pastefix">View the source</a></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function fix(text){
+  return text.replace(/\r/g,'').split(/\n\s*\n/).map(p=>{
+    let out='';
+    for(const line of p.split('\n')){
+      const c=line.trim().replace(/\s+/g,' ');
+      if(!c) continue;
+      if(!out) out=c;
+      else if(/^([-*•] |\d+[.)] )/.test(c)) out+='\n'+c;
+      else if(/\p{L}-$/u.test(out)&&/^\p{Ll}/u.test(c)) out=out.slice(0,-1)+c;
+      else out+=' '+c;
+    }
+    return out;
+  }).filter(Boolean).join('\n\n');
+}
+function run(){
+  let t=fix($('in').value);
+  if($('ascii').checked) t=t.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/ﬁ/g,'fi').replace(/ﬂ/g,'fl');
+  $('out').value=t;
+}
+$('in').oninput=$('ascii').onchange=run;
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('out').value);$('copy').textContent='Copied'}
+  catch{$('out').select();$('copy').textContent='Press Ctrl + C'}
+  setTimeout(()=>$('copy').textContent='Copy result',2000);
+};
+run();
+</script>
+</body>
+</html>
