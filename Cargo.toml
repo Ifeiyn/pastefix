@@ -1,0 +1,12 @@
+[package]
+name = "pastefix"
+version = "0.1.0"
+edition = "2021"
+description = "Fix messy text copied from PDFs, one change at a time or all at once"
+license = "MIT"
+
+[dependencies]
+
+[profile.release]
+strip = true
+lto = true
